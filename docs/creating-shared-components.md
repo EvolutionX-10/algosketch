@@ -761,7 +761,6 @@ import SharedLegend from "@/components/shared/Legend";
 import SharedInfoBox from "@/components/shared/InfoBox";
 import SortStepDescription from "./stepDescription";
 import CodeSnippet from "./codeSnippet";
-import Banner from "../banner";
 
 export default function Visualizer() {
 	const [comparisons, setComparisons] = useState(0);
@@ -823,7 +822,6 @@ export default function Visualizer() {
 
 	return (
 		<>
-			<Banner onClickAction={handleScroll} />
 			<div className="flex w-full flex-col gap-4" ref={containerRef}>
 				<h2 className="mb-2 text-2xl font-bold">Bubble Sort Visualizer</h2>
 

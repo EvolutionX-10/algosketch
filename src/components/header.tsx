@@ -15,79 +15,56 @@ import { SidebarTrigger } from "./ui/sidebar";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
 import Link from "next/link";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import ThemeSelector from "./theme-selector";
 
 export function Header() {
-	const pathname = usePathname();
-	const crumbs = pathname.split("/").filter((crumb) => crumb !== "");
-	const lastCrumb = crumbs[crumbs.length - 1];
-	const isMobile = useIsMobile();
-
-	const NormalCrumbs = crumbs.slice(0, -1).map((crumb, i) => {
-		return (
-			<Fragment key={crumb}>
-				<BreadcrumbItem key={crumb}>
-					<BreadcrumbLink asChild>
-						<Link href={getLink(crumb)} className="flex items-center gap-1.5">
-							{getName(crumb)}
-						</Link>
-					</BreadcrumbLink>
-				</BreadcrumbItem>
-				<BreadcrumbSeparator />
-			</Fragment>
-		);
-	});
-
-	const LastCrumb = (
-		<BreadcrumbItem key={lastCrumb}>
-			<BreadcrumbPage>{getName(lastCrumb)}</BreadcrumbPage>
-		</BreadcrumbItem>
-	);
-
-	NormalCrumbs.push(LastCrumb);
-
-	const TooManyCrumbs = (
-		<>
-			<BreadcrumbItem key={crumbs[0]}>
-				<BreadcrumbLink asChild>
-					<Link href={getLink(crumbs[0])} className="flex items-center gap-1.5">
-						{getName(crumbs[0])}
-					</Link>
-				</BreadcrumbLink>
-			</BreadcrumbItem>
-			<BreadcrumbSeparator />
-			<BreadcrumbItem>
-				<DropdownMenu>
-					<DropdownMenuTrigger className="flex items-center gap-1">
-						<BreadcrumbEllipsis className="h-4 w-4 cursor-pointer" />
-						<span className="sr-only">Toggle menu</span>
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start">
-						{crumbs.slice(1, -1).map((crumb) => (
-							<DropdownMenuItem key={crumb} className="w-full">
-								<BreadcrumbLink asChild>
-									<Link href={getLink(crumb)} className="flex w-full items-center gap-1.5">
-										{getName(crumb)}
-									</Link>
-								</BreadcrumbLink>
-							</DropdownMenuItem>
-						))}
-					</DropdownMenuContent>
-				</DropdownMenu>
-			</BreadcrumbItem>
-			<BreadcrumbSeparator />
-			{LastCrumb}
-		</>
-	);
-
+	const crumbs = usePathname().split("/").filter(Boolean);
+	const ancestors = crumbs.slice(0, -1);
 	return (
-		<header className="bg-background/70 sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-lg">
-			<SidebarTrigger className="-ml-2 size-8 cursor-pointer p-4" />
-			<Separator orientation="vertical" className="mr-2 h-4" />
-			<Breadcrumb>
-				<BreadcrumbList>{crumbs.length >= 4 && isMobile ? TooManyCrumbs : NormalCrumbs}</BreadcrumbList>
+		<header className="bg-background/70 sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-lg">
+			<SidebarTrigger className="size-8 shrink-0 cursor-pointer" />
+			<Separator orientation="vertical" className="hidden h-4 sm:block" />
+			<Breadcrumb className="min-w-0 flex-1">
+				<BreadcrumbList className="flex-nowrap">
+					{ancestors.length > 0 && (
+						<>
+							<BreadcrumbItem className="shrink-0 xl:hidden">
+								<DropdownMenu>
+									<DropdownMenuTrigger
+										aria-label="Breadcrumb ancestors"
+										className="focus-visible:ring-ring rounded-md focus-visible:ring-2 focus-visible:outline-none"
+									>
+										<BreadcrumbEllipsis />
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="start">
+										{ancestors.map((crumb) => (
+											<DropdownMenuItem key={crumb} asChild>
+												<Link href={getLink(crumb)}>{getName(crumb)}</Link>
+											</DropdownMenuItem>
+										))}
+									</DropdownMenuContent>
+								</DropdownMenu>
+							</BreadcrumbItem>
+							<BreadcrumbSeparator className="xl:hidden" />
+						</>
+					)}
+					{ancestors.map((crumb) => (
+						<Fragment key={crumb}>
+							<BreadcrumbItem className="hidden shrink-0 xl:inline-flex">
+								<BreadcrumbLink asChild>
+									<Link href={getLink(crumb)}>{getName(crumb)}</Link>
+								</BreadcrumbLink>
+							</BreadcrumbItem>
+							<BreadcrumbSeparator className="hidden xl:block" />
+						</Fragment>
+					))}
+					<BreadcrumbItem className="min-w-0">
+						<BreadcrumbPage className="truncate">{getName(crumbs.at(-1) ?? "dashboard")}</BreadcrumbPage>
+					</BreadcrumbItem>
+				</BreadcrumbList>
 			</Breadcrumb>
+			<ThemeSelector />
 		</header>
 	);
 }

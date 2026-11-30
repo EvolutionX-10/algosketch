@@ -17,12 +17,11 @@ import {
 import Link from "next/link";
 import ThemedImage from "./themed-image";
 import { navData } from "@/lib/constants";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { getLink } from "@/lib/utils";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 	const pathname = usePathname();
-	const router = useRouter();
 	const { toggleSidebar, isMobile } = useSidebar();
 	const active = pathname
 		.split("/")
@@ -31,25 +30,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
 	return (
 		<Sidebar {...props}>
-			<SidebarHeader
-				className="font-heading flex cursor-pointer flex-row items-center gap-0 p-4 text-2xl select-none"
-				onClick={() => {
-					if (isMobile) {
-						toggleSidebar();
-					}
-					router.push("/");
-				}}
-			>
-				<ThemedImage
-					srcLight="/images/icon-light.png"
-					srcDark="/images/icon-dark.png"
-					alt="AlgoSketch Logo"
-					width={64}
-					height={64}
-					fetchPriority="high"
-					className="h-6 w-6"
-				/>
-				<span className="ml-0.5 tracking-wider">lgoSketch</span>
+			<SidebarHeader className="p-4">
+				<Link
+					href="/"
+					aria-label="AlgoSketch home"
+					onClick={() => {
+						if (isMobile) toggleSidebar();
+					}}
+					className="font-heading focus-visible:ring-ring flex items-center rounded-md text-2xl select-none focus-visible:ring-2 focus-visible:outline-none"
+				>
+					<ThemedImage
+						srcLight="/images/icon-light.png"
+						srcDark="/images/icon-dark.png"
+						alt="AlgoSketch Logo"
+						width={64}
+						height={64}
+						fetchPriority="high"
+						className="h-6 w-6"
+					/>
+					<span className="ml-0.5 tracking-wider">lgoSketch</span>
+				</Link>
 			</SidebarHeader>
 			<SidebarContent className="gap-0">
 				{navData.map((root) => (
@@ -64,7 +64,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 									{root.title}
 								</Link>
 								<CollapsibleTrigger asChild>
-									<button className="hover:bg-sidebar-accent/70 flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 ease-in-out hover:cursor-pointer">
+									<button
+										aria-label={`Toggle ${root.title}`}
+										className="hover:bg-sidebar-accent/70 flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 ease-in-out hover:cursor-pointer"
+									>
 										<ChevronRight className="h-4 w-4 transition-transform duration-200 ease-in-out group-data-[state=open]/collapsible:rotate-90" />
 									</button>
 								</CollapsibleTrigger>
@@ -105,7 +108,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 																		{node.title}
 																	</Link>
 																	<CollapsibleTrigger asChild>
-																		<button className="hover:bg-sidebar-accent/70 flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 ease-in-out hover:cursor-pointer">
+																		<button
+																			aria-label={`Toggle ${node.title}`}
+																			className="hover:bg-sidebar-accent/70 flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 ease-in-out hover:cursor-pointer"
+																		>
 																			<ChevronRight className="h-4 w-4 transition-transform duration-200 ease-in-out group-data-[state=open]/sub-collapsible:rotate-90" />
 																		</button>
 																	</CollapsibleTrigger>

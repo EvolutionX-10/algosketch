@@ -1,11 +1,31 @@
+import LessonNavigation from "@/components/shared/lesson-navigation";
 import Visualizer from "@/components/linear/visualizer";
 import CodeSnippet from "@/components/linear/codeBlock";
+
+<div className="mx-auto max-w-prose">
 
 # Linear Search Algorithm
 
 Linear Search is the simplest search algorithm that works by sequentially checking each element in a collection until the target element is found or the entire collection has been searched.
 
-## How Linear Search Works
+</div>
+
+<LessonNavigation />
+
+<section id="visualizer" aria-label="Interactive visualizer" tabIndex={-1} className="not-prose scroll-mt-32">
+	<noscript>
+		<p className="bg-muted rounded-md p-3 text-sm">
+			Interactive playback needs JavaScript. The explanation and code are available below.
+		</p>
+	</noscript>
+	<Visualizer />
+</section>
+
+<section aria-label="Lesson explanation" className="mx-auto max-w-prose">
+
+<h2 id="learn" tabIndex={-1} className="scroll-mt-32">
+	How Linear Search Works
+</h2>
 
 Linear search examines each element in the array one by one, starting from the first element, until it finds the target value or reaches the end of the array.
 
@@ -83,4 +103,4 @@ Linear search is ideal when:
 - **vs Hash Table Lookup**: Linear search uses no extra space but is slower (O(n) vs O(1))
 - **vs Tree Search**: Linear search is simpler but less efficient for repeated searches
 
-<Visualizer />
+</section>

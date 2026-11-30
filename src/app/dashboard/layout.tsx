@@ -13,9 +13,42 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 	const mainRef = useRef<HTMLElement>(null);
 
 	useEffect(() => {
-		if (mainRef.current) {
-			mainRef.current.scrollTo(0, 0);
+		const main = mainRef.current;
+		if (!main) return;
+		const hash = window.location.hash;
+		if (!hash) {
+			main.scrollTo(0, 0);
+			return;
 		}
+		let id: string;
+		try {
+			id = decodeURIComponent(hash.slice(1));
+		} catch {
+			return;
+		}
+		const target = document.getElementById(id);
+		if (!target) return;
+
+		// Fonts, the saved sidebar width, and visualizer initialization can
+		// move a direct fragment target after the browser's initial scroll.
+		// Hold that position only until the learner interacts or changes hash.
+		let active = true;
+		const restore = () => {
+			if (active && window.location.hash === hash) target.scrollIntoView({ block: "start" });
+		};
+		const observer = new ResizeObserver(restore);
+		observer.observe(main.firstElementChild ?? main);
+		const frame = requestAnimationFrame(restore);
+		void document.fonts.ready.then(restore);
+		const events = ["pointerdown", "keydown", "wheel", "hashchange"] as const;
+		const stop = () => {
+			active = false;
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+			for (const event of events) window.removeEventListener(event, stop);
+		};
+		for (const event of events) window.addEventListener(event, stop, { once: true, passive: true });
+		return stop;
 	}, [pathname]);
 
 	return (

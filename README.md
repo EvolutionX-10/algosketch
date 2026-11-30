@@ -53,6 +53,9 @@
 - **Custom Datasets**: Enter arrays or repeat seeded presets in all eight sorting/searching visualizers; Binary Search explicitly sorts inputs first
 - **Playback Timeline**: Scrub, jump to the first/last step, and restart the same input across all eight algorithm visualizers
 - **Keyboard Controls**: Adjust array size and speed with accessible sliders
+- **Lesson Navigation**: Start with the visualizer, then jump to explanations, complexity, and code without resetting the experiment
+- **Theme Preference**: Choose light, dark, or system on the homepage or dashboard; your preference is saved on-device
+- **Server-rendered Lessons**: Read lesson text and follow section links before JavaScript loads
 - **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
 
 ## 🎬 Demo

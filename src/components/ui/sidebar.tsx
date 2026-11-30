@@ -62,7 +62,12 @@ function SidebarProvider({
 	const getCookieValue = React.useCallback(() => {
 		if (typeof document === "undefined") return defaultOpen; // SSR safety
 
-		const cookies = document.cookie.split(";");
+		let cookies: string[];
+		try {
+			cookies = document.cookie.split(";");
+		} catch {
+			return defaultOpen;
+		}
 		const sidebarCookie = cookies.find((cookie) => cookie.trim().startsWith(`${SIDEBAR_COOKIE_NAME}=`));
 
 		if (sidebarCookie) {
@@ -75,8 +80,13 @@ function SidebarProvider({
 
 	// This is the internal state of the sidebar.
 	// We use openProp and setOpenProp for control from outside the component.
-	const [_open, _setOpen] = React.useState(() => getCookieValue());
-	const open = openProp ?? _open;
+	const cookieOpen = React.useSyncExternalStore(
+		React.useCallback(() => () => {}, []),
+		getCookieValue,
+		() => defaultOpen,
+	);
+	const [_open, _setOpen] = React.useState<boolean | undefined>();
+	const open = openProp ?? _open ?? cookieOpen;
 	const setOpen = React.useCallback(
 		(value: boolean | ((value: boolean) => boolean)) => {
 			const openState = typeof value === "function" ? value(open) : value;
@@ -87,7 +97,11 @@ function SidebarProvider({
 			}
 
 			// This sets the cookie to keep the sidebar state.
-			document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+			try {
+				document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+			} catch {
+				/* Keep the current session usable when cookies are blocked. */
+			}
 		},
 		[setOpenProp, open],
 	);
@@ -295,9 +309,9 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
 	);
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+function SidebarInset({ className, ...props }: React.ComponentProps<"div">) {
 	return (
-		<main
+		<div
 			data-slot="sidebar-inset"
 			className={cn(
 				"bg-background relative flex w-full flex-1 flex-col overflow-x-hidden",

@@ -1,11 +1,31 @@
+import LessonNavigation from "@/components/shared/lesson-navigation";
 import Visualizer from "@/components/insertion/visualizer";
 import CodeSnippet from "@/components/insertion/codeBlock";
+
+<div className="mx-auto max-w-prose">
 
 # Insertion Sort Algorithm
 
 Insertion Sort is a simple sorting algorithm that builds the sorted array one element at a time. It is much less efficient on large lists than more advanced algorithms such as quicksort, heapsort, or merge sort, but it has several advantages.
 
-## How Insertion Sort Works
+</div>
+
+<LessonNavigation />
+
+<section id="visualizer" aria-label="Interactive visualizer" tabIndex={-1} className="not-prose scroll-mt-32">
+	<noscript>
+		<p className="bg-muted rounded-md p-3 text-sm">
+			Interactive playback needs JavaScript. The explanation and code are available below.
+		</p>
+	</noscript>
+	<Visualizer />
+</section>
+
+<section aria-label="Lesson explanation" className="mx-auto max-w-prose">
+
+<h2 id="learn" tabIndex={-1} className="scroll-mt-32">
+	How Insertion Sort Works
+</h2>
 
 Insertion sort works by taking elements from the unsorted part of the array and inserting them into their correct position in the sorted part of the array.
 
@@ -133,4 +153,4 @@ function binaryInsertionSort(arr) {
 }
 ```
 
-<Visualizer />
+</section>

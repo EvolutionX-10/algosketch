@@ -1,11 +1,31 @@
+import LessonNavigation from "@/components/shared/lesson-navigation";
 import Visualizer from "@/components/binary/visualizer";
 import CodeSnippet from "@/components/binary/codeBlock";
+
+<div className="mx-auto max-w-prose">
 
 # Binary Search Algorithm
 
 Binary Search is an efficient search algorithm that finds the position of a target value within a sorted array by repeatedly dividing the search interval in half and comparing the target with the middle element.
 
-## How Binary Search Works
+</div>
+
+<LessonNavigation />
+
+<section id="visualizer" aria-label="Interactive visualizer" tabIndex={-1} className="not-prose scroll-mt-32">
+	<noscript>
+		<p className="bg-muted rounded-md p-3 text-sm">
+			Interactive playback needs JavaScript. The explanation and code are available below.
+		</p>
+	</noscript>
+	<Visualizer />
+</section>
+
+<section aria-label="Lesson explanation" className="mx-auto max-w-prose">
+
+<h2 id="learn" tabIndex={-1} className="scroll-mt-32">
+	How Binary Search Works
+</h2>
 
 Binary search operates on the principle of divide and conquer, systematically eliminating half of the remaining elements with each comparison.
 
@@ -148,4 +168,4 @@ function findRange(arr, target) {
 - **vs Tree Search**: Similar performance but binary search works on arrays
 - **vs Interpolation Search**: Binary search is more reliable with non-uniform data distribution
 
-<Visualizer />
+</section>

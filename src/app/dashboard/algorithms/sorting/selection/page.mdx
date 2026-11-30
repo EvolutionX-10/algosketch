@@ -1,11 +1,31 @@
+import LessonNavigation from "@/components/shared/lesson-navigation";
 import Visualizer from "@/components/selection/visualizer";
 import CodeSnippet from "@/components/selection/codeBlock";
+
+<div className="mx-auto max-w-prose">
 
 # Selection Sort Algorithm
 
 Selection Sort is a simple and intuitive sorting algorithm that works by repeatedly selecting the smallest (or largest) element from the unsorted portion of the list and moving it to the sorted portion of the list.
 
-## How Selection Sort Works
+</div>
+
+<LessonNavigation />
+
+<section id="visualizer" aria-label="Interactive visualizer" tabIndex={-1} className="not-prose scroll-mt-32">
+	<noscript>
+		<p className="bg-muted rounded-md p-3 text-sm">
+			Interactive playback needs JavaScript. The explanation and code are available below.
+		</p>
+	</noscript>
+	<Visualizer />
+</section>
+
+<section aria-label="Lesson explanation" className="mx-auto max-w-prose">
+
+<h2 id="learn" tabIndex={-1} className="scroll-mt-32">
+	How Selection Sort Works
+</h2>
 
 Selection Sort divides the input list into two parts: a sorted sublist that is built up from left to right, and an unsorted sublist that occupies the rest of the list.
 
@@ -88,4 +108,4 @@ Unlike Bubble Sort, which makes many exchanges, Selection Sort minimizes the num
 
 Unlike Insertion Sort, which works well for nearly sorted arrays, Selection Sort always takes quadratic time regardless of the initial order of elements.
 
-<Visualizer />
+</section>

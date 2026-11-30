@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAlgorithmPlayback } from "@/hooks/use-algorithm-playback";
 import { BarItem, SearchingStep, binarySearchSteps, generateRandomArray, stateStyles } from "./binarySearch";
 import SimpleBar from "../shared/simple-bar";
@@ -11,7 +11,6 @@ import Legend from "./legend";
 import InfoBox from "./infoBox";
 import SearchStepDescription from "./stepDescription";
 import CodeSnippet from "./codeSnippet";
-import Banner from "../banner";
 import { AnimatePresence } from "motion/react";
 
 export default function Visualizer() {
@@ -32,14 +31,6 @@ export default function Visualizer() {
 		metrics: { comparisons },
 	} = useAlgorithmPlayback<SearchingStep>();
 	const [target, setTarget] = useState(0);
-
-	const containerRef = useRef<HTMLDivElement | null>(null);
-
-	const handleScroll = () => {
-		if (containerRef.current) {
-			containerRef.current.scrollIntoView({ behavior: "smooth" });
-		}
-	};
 
 	const resetArray = useCallback(
 		(size: number) => {
@@ -88,8 +79,7 @@ export default function Visualizer() {
 
 	return (
 		<>
-			<Banner onClickAction={handleScroll} />
-			<div className="flex w-full flex-col gap-4" ref={containerRef}>
+			<div className="flex w-full flex-col gap-4">
 				<h2 className="mb-2 text-2xl font-bold">Binary Search Visualizer</h2>
 				<Legend />
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -144,33 +134,36 @@ export default function Visualizer() {
 						arrayLength={array.length}
 					/>
 				</div>
-				<DatasetEditor
-					values={array.map((item) => item.value)}
-					disabled={isPlaying}
-					onApplyAction={applyArray}
-					order="ascending"
-				/>
+				<fieldset disabled={steps.length === 0} className="min-w-0 space-y-4">
+					<legend className="sr-only">Experiment controls</legend>
+					<Control
+						generationLabel="Generate Sorted Array"
+						onResetAction={resetArray}
+						onStartAction={startAnimation}
+						onNextAction={nextStep}
+						onPrevAction={prevStep}
+						onPauseAction={pauseAnimation}
+						onRestartAction={restart}
+						onSeekAction={seekStep}
+						isPlaying={isPlaying}
+						canGoNext={currentStepIndex < steps.length - 1}
+						canGoPrev={currentStepIndex > 0}
+						currentStep={currentStepIndex}
+						totalSteps={steps.length - 1}
+						speed={speed}
+						onSpeedChangeAction={setSpeed}
+						target={target}
+						onTargetChangeAction={handleTargetChange}
+						arrayValues={array.map((item) => item.value)}
+					/>
 
-				<Control
-					generationLabel="Generate Sorted Array"
-					onResetAction={resetArray}
-					onStartAction={startAnimation}
-					onNextAction={nextStep}
-					onPrevAction={prevStep}
-					onPauseAction={pauseAnimation}
-					onRestartAction={restart}
-					onSeekAction={seekStep}
-					isPlaying={isPlaying}
-					canGoNext={currentStepIndex < steps.length - 1}
-					canGoPrev={currentStepIndex > 0}
-					currentStep={currentStepIndex}
-					totalSteps={steps.length - 1}
-					speed={speed}
-					onSpeedChangeAction={setSpeed}
-					target={target}
-					onTargetChangeAction={handleTargetChange}
-					arrayValues={array.map((item) => item.value)}
-				/>
+					<DatasetEditor
+						values={array.map((item) => item.value)}
+						disabled={isPlaying}
+						onApplyAction={applyArray}
+						order="ascending"
+					/>
+				</fieldset>
 
 				<SearchStepDescription step={currentStep} stepIndex={currentStepIndex} />
 				<CodeSnippet currentStep={currentStep} />

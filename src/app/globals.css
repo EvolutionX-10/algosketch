@@ -471,3 +471,23 @@ input[type="number"] {
 input[type="number"] {
 	appearance: none;
 }
+
+/* Code colors follow the selected class before hydration, including manual themes. */
+.syntax-code {
+	--syntax-background: #f8fafc;
+	--syntax-text: #172033;
+	--syntax-comment: #526174;
+	--syntax-keyword: #7c2ab8;
+	--syntax-string: #166534;
+	--syntax-number: #9a3412;
+	--syntax-function: #1d4ed8;
+}
+.dark .syntax-code {
+	--syntax-background: #111b27;
+	--syntax-text: #e3eaf2;
+	--syntax-comment: #9bafc5;
+	--syntax-keyword: #d8b4fe;
+	--syntax-string: #86efac;
+	--syntax-number: #fdba74;
+	--syntax-function: #93c5fd;
+}

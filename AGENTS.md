@@ -29,7 +29,8 @@ AlgoSketch is an educational Next.js 16.4.6 App Router application using React 1
 - `src/app/dashboard/algorithms/`: category pages and algorithm lessons in `page.mdx`.
 - `src/app/dashboard/structures/`: data-structure pages in TSX.
 - `src/components/<algorithm>/`: step generators, visualizers, controls, statistics, explanations, and code examples.
-- `src/components/shared/`: reusable bars, nodes, and visualization mode controls.
+- `src/components/shared/`: reusable bars, nodes, controls, and lesson navigation. Algorithm MDX pages use `lesson-navigation.tsx` with stable `visualizer`, `learn`, `time-complexity`, and `implementation` targets. Put the visualizer near the top and keep explanations inside their prose-width section. Anchor targets must be focusable and account for the sticky navigation.
+- `src/components/theme-selector.tsx`, `theme-provider.tsx`, `themed-prism.tsx`, and `themed-image.tsx`: saved theme control and hydration-safe theme rendering. Syntax colors live in CSS variables in `globals.css`; logo variants use CSS visibility. Keep server/client markup stable rather than gating all page content. Keep mutating experiment controls in a disabled fieldset until steps are initialized, so pre-hydration native form submission cannot replace a chosen dataset. The theme select alone uses `useHasMounted`; sidebar cookies use an explicit server snapshot.
 - `src/components/ui/`: shared UI primitives and controls.
 - `src/lib/constants.ts`: navigation catalog and production base URL.
 - `src/lib/utils.ts`: navigation path/name helpers and other utilities.
@@ -65,7 +66,7 @@ The baseline audit and implementation progress are recorded separately in `plan.
 
 - Follow nearby naming and component organization. Use the `@/` alias for `src/` imports and `import type` for type-only dependencies where practical.
 - Use the existing Prettier configuration: tabs, 120-column print width, and the Tailwind class-ordering plugin. Avoid unrelated reformatting.
-- The native Next.js ESLint configuration has scoped `set-state-in-effect` exceptions for legacy client initialization. Keep new UI event-driven; remove exceptions as the R7 hydration refactor lands.
+- The native Next.js ESLint configuration has scoped `set-state-in-effect` exceptions for legacy client initialization. Keep new UI event-driven. The blanket hydration gate is removed; remaining exceptions cover legacy browser initialization and should be narrowed as those components are refactored.
 - Keep algorithm step generation separate from React rendering and animation timers. Prefer pure, deterministic generators given a fixed input.
 - Clone changed items as well as their containers. Never mutate caller-owned inputs or earlier snapshots. Preserve each logical item's ID across steps and view changes.
 - Represent initial, intermediate, and completed states explicitly. Validate empty, singleton, sorted, reversed, duplicate, and boundary-value inputs where supported. For binary search, make the sorted-input requirement explicit.
@@ -81,7 +82,7 @@ The baseline audit and implementation progress are recorded separately in `plan.
 
 Run the checks appropriate to the change and report the command and observed result. A successful build alone does not establish algorithm correctness or accessibility.
 
-For behavior changes, exercise the affected user flow in a browser. For visualizer changes, check forward/backward navigation, play/pause, completion, reset/regenerate, statistics, and switching available views. Check narrow mobile and desktop layouts, light/dark themes, and keyboard access. Check that changing routes while playing cleans up the previous animation.
+For behavior changes, exercise the affected user flow in a browser. Lesson/theme changes must preserve playback when jumping sections or changing theme; verify direct fragments and browser history, persisted dark mode with a collapsed sidebar, blocked preference storage, and lesson text/navigation with JavaScript disabled. Keep initial-fragment layout restoration scoped to startup and stop it on user interaction. For visualizer changes, check forward/backward navigation, play/pause, completion, reset/regenerate, statistics, and switching available views. Check narrow mobile and desktop layouts, light/dark themes, and keyboard access. Check that changing routes while playing cleans up the previous animation.
 
 PWA behavior must be verified against a production build, since Serwist is disabled in development. Check manifest and icon responses, service worker registration, cached-page reload while offline, fallback navigation, and updates without losing active learning work. Avoid running development and production builds against the same `.next` directory simultaneously.
 
