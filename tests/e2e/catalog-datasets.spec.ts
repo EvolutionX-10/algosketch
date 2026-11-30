@@ -148,6 +148,9 @@ for (const [name, totals] of Object.entries(expectedTotals)) {
 
 test("binary: explicitly sorted datasets, validated targets, presets, and reversible results", async ({ page }) => {
 	await page.goto("/dashboard/algorithms/searching/binary");
+	// The server renders a disabled, uninitialized editor before the client
+	// creates the random experiment. Compare values only once it is ready.
+	await expect(page.getByRole("spinbutton", { name: "Search Target", exact: true })).toBeEnabled();
 	await expect(page.getByRole("spinbutton", { name: "Search Target", exact: true })).toHaveValue(
 		await metric(page, "Target").innerText(),
 	);
