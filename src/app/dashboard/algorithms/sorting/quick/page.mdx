@@ -1,12 +1,32 @@
+import LessonNavigation from "@/components/shared/lesson-navigation";
 import Visualizer from "@/components/quick/visualizer";
 import PartitionTreeVisualization from "@/components/quick/partition-tree-visualization";
 import CodeSnippet from "@/components/quick/codeBlock";
+
+<div className="mx-auto max-w-prose">
 
 # Quick Sort Algorithm
 
 Quick Sort is a highly efficient divide-and-conquer sorting algorithm that works by selecting a 'pivot' element from the array and partitioning the other elements into two sub-arrays according to whether they are less than or greater than the pivot.
 
-## How Quick Sort Works
+</div>
+
+<LessonNavigation />
+
+<section id="visualizer" aria-label="Interactive visualizer" tabIndex={-1} className="not-prose scroll-mt-32">
+	<noscript>
+		<p className="bg-muted rounded-md p-3 text-sm">
+			Interactive playback needs JavaScript. The explanation and code are available below.
+		</p>
+	</noscript>
+	<Visualizer />
+</section>
+
+<section aria-label="Lesson explanation" className="mx-auto max-w-prose">
+
+<h2 id="learn" tabIndex={-1} className="scroll-mt-32">
+	How Quick Sort Works
+</h2>
 
 Quick Sort follows the divide-and-conquer paradigm and consists of three main steps:
 
@@ -150,4 +170,4 @@ function hybridQuickSort(arr, low = 0, high = arr.length - 1) {
 
 Unlike Merge Sort, Quick Sort is an in-place algorithm but is not stable. Unlike Heap Sort, Quick Sort has better average-case performance and cache locality, making it preferred for general-purpose sorting.
 
-<Visualizer />
+</section>

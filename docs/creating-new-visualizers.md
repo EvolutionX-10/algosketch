@@ -106,7 +106,6 @@ import Legend from "./legend";
 import InfoBox from "./infoBox";
 import SortStepDescription from "./stepDescription";
 import CodeSnippet from "./codeSnippet";
-import Banner from "@/components/banner";
 
 export default function Visualizer() {
     // State declarations
@@ -191,7 +190,6 @@ export default function Visualizer() {
 
     return (
         <>
-            <Banner onClickAction={handleScroll} />
             <div className="flex w-full flex-col gap-4" ref={containerRef}>
                 <h2 className="mb-2 text-2xl font-bold">[Algorithm Name] Sort Visualizer</h2>
 

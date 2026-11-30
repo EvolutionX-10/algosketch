@@ -1,12 +1,32 @@
+import LessonNavigation from "@/components/shared/lesson-navigation";
 import Visualizer from "@/components/heap/visualizer";
 import HeapTreeVisualization from "@/components/heap/heap-tree-visualization";
 import CodeBlock from "@/components/heap/codeBlock";
+
+<div className="mx-auto max-w-prose">
 
 # Heap Sort Algorithm
 
 Heap Sort is a comparison-based sorting algorithm that uses a binary heap data structure. It divides its input into a sorted and an unsorted region, and it iteratively shrinks the unsorted region by extracting the largest element and moving that to the sorted region.
 
-## How Heap Sort Works
+</div>
+
+<LessonNavigation />
+
+<section id="visualizer" aria-label="Interactive visualizer" tabIndex={-1} className="not-prose scroll-mt-32">
+	<noscript>
+		<p className="bg-muted rounded-md p-3 text-sm">
+			Interactive playback needs JavaScript. The explanation and code are available below.
+		</p>
+	</noscript>
+	<Visualizer />
+</section>
+
+<section aria-label="Lesson explanation" className="mx-auto max-w-prose">
+
+<h2 id="learn" tabIndex={-1} className="scroll-mt-32">
+	How Heap Sort Works
+</h2>
 
 Heap Sort works in two main phases:
 
@@ -183,4 +203,4 @@ Beyond sorting, heaps are used in:
 - **Heap Selection**: Finding k largest elements in O(n + k log n)
 - **Graph Algorithms**: Dijkstra's and Prim's algorithms use min-heaps
 
-<Visualizer />
+</section>

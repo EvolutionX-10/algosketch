@@ -1,12 +1,32 @@
+import LessonNavigation from "@/components/shared/lesson-navigation";
 import Visualizer from "@/components/merge/visualizer";
 import TreeVisualization from "@/components/merge/tree-visualization";
 import CodeSnippet from "@/components/merge/codeBlock";
+
+<div className="mx-auto max-w-prose">
 
 # Merge Sort Algorithm
 
 Merge Sort is an efficient, stable sorting algorithm that uses a divide-and-conquer approach to order elements in an array. It was invented by John von Neumann in 1945 and has remained one of the most popular sorting algorithms due to its consistent performance.
 
-## How Merge Sort Works
+</div>
+
+<LessonNavigation />
+
+<section id="visualizer" aria-label="Interactive visualizer" tabIndex={-1} className="not-prose scroll-mt-32">
+	<noscript>
+		<p className="bg-muted rounded-md p-3 text-sm">
+			Interactive playback needs JavaScript. The explanation and code are available below.
+		</p>
+	</noscript>
+	<Visualizer />
+</section>
+
+<section aria-label="Lesson explanation" className="mx-auto max-w-prose">
+
+<h2 id="learn" tabIndex={-1} className="scroll-mt-32">
+	How Merge Sort Works
+</h2>
 
 Merge Sort follows the divide-and-conquer paradigm with three key steps:
 
@@ -130,4 +150,4 @@ To reduce space complexity, various in-place merge sort implementations exist, t
 - Implementations in programming language standard libraries
 - Part of hybrid sorting algorithms like TimSort (used in Python, Java)
 
-<Visualizer />
+</section>

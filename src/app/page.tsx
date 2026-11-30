@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ThemeSelector from "@/components/theme-selector";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, CodeIcon, ZapIcon, BookOpenIcon, SparklesIcon, TrendingUpIcon } from "lucide-react";
 import { AnimatedStats } from "@/components/ui/animated-counter";
@@ -27,6 +28,9 @@ export default function Home() {
 
 	return (
 		<div className="relative flex min-h-screen w-full flex-col">
+			<header className="relative z-10 flex justify-end px-4 py-3">
+				<ThemeSelector />
+			</header>
 			{/* Background pattern */}
 			<div className="grid-lines absolute inset-0 opacity-30"></div>
 

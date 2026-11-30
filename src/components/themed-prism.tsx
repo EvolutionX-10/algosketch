@@ -1,10 +1,41 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { Prism, type SyntaxHighlighterProps } from "react-syntax-highlighter";
-import { coldarkDark, vs } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "motion/react";
+
+// CSS variables keep server and client markup identical in every saved theme.
+const syntaxTheme: Record<string, CSSProperties> = {
+	'code[class*="language-"]': {
+		color: "var(--syntax-text)",
+		fontFamily: "var(--font-mono)",
+		whiteSpace: "pre",
+		textShadow: "none",
+	},
+	'pre[class*="language-"]': {
+		color: "var(--syntax-text)",
+		background: "var(--syntax-background)",
+		overflow: "auto",
+		padding: "1rem",
+		margin: "0.5em 0",
+		borderRadius: "0.5rem",
+		fontSize: "0.875rem",
+		lineHeight: 1.6,
+	},
+	...Object.fromEntries(
+		["comment", "prolog", "doctype", "cdata"].map((key) => [key, { color: "var(--syntax-comment)" }]),
+	),
+	...Object.fromEntries(["keyword", "atrule", "important"].map((key) => [key, { color: "var(--syntax-keyword)" }])),
+	...Object.fromEntries(
+		["string", "char", "attr-value", "regex"].map((key) => [key, { color: "var(--syntax-string)" }]),
+	),
+	...Object.fromEntries(
+		["number", "boolean", "constant", "symbol"].map((key) => [key, { color: "var(--syntax-number)" }]),
+	),
+	...Object.fromEntries(
+		["function", "class-name", "tag", "property", "attr-name"].map((key) => [key, { color: "var(--syntax-function)" }]),
+	),
+};
 
 function MorphingCopyIcon({ copied }: { copied: boolean }) {
 	return (
@@ -76,8 +107,6 @@ function MorphingCopyIcon({ copied }: { copied: boolean }) {
 }
 
 export function ThemedPrism(props: SyntaxHighlighterProps) {
-	const { resolvedTheme: theme } = useTheme();
-	const style = theme === "dark" ? coldarkDark : vs;
 	const [copied, setCopied] = useState(false);
 
 	const handleCopy = async () => {
@@ -91,17 +120,18 @@ export function ThemedPrism(props: SyntaxHighlighterProps) {
 	};
 
 	return (
-		<div className="group relative">
+		<div className="syntax-code group relative min-w-0">
 			<motion.button
 				onClick={handleCopy}
-				className="bg-background/80 hover:bg-background border-border absolute top-2 right-2 z-10 cursor-pointer rounded-md border p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+				className="bg-background/80 hover:bg-background border-border absolute top-2 right-2 z-10 cursor-pointer rounded-md border p-2 opacity-100 transition-opacity duration-200 group-focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
 				title={copied ? "Copied!" : "Copy code"}
+				aria-label={copied ? "Copied!" : "Copy code"}
 			>
 				<MorphingCopyIcon copied={copied} />
 			</motion.button>
 			<Prism
 				language={props.language}
-				style={style}
+				style={syntaxTheme}
 				codeTagProps={{
 					style: {
 						fontFamily: "var(--font-mono)",

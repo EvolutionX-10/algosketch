@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Patrick_Hand_SC, Short_Stack, Gloria_Hallelujah } from "next/font/google";
 import "./globals.css";
-import Hydrate from "@/components/hydrate";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Geist_Mono } from "next/font/google";
@@ -126,7 +125,6 @@ export const metadata: Metadata = {
 		],
 		apple: [{ url: "/images/apple-touch-icon.png" }],
 	},
-	manifest: "/manifest.json",
 	category: "education",
 };
 
@@ -156,7 +154,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 	};
 
 	return (
-		<html lang="en">
+		<html lang="en" suppressHydrationWarning>
 			<head>
 				<script
 					type="application/ld+json"
@@ -171,13 +169,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 			>
 				<ServiceWorkerRegistration />
 				<Analytics />
-				<Hydrate>
-					<ThemeProvider attribute={"class"} defaultTheme={"system"} enableSystem>
-						<div className="flex min-h-screen flex-col">{children}</div>
-						<OfflineIndicator />
-						<Toaster />
-					</ThemeProvider>
-				</Hydrate>
+				<ThemeProvider attribute={"class"} defaultTheme={"system"} enableSystem disableTransitionOnChange>
+					<div className="flex min-h-screen flex-col">{children}</div>
+					<OfflineIndicator />
+					<Toaster />
+				</ThemeProvider>
 			</body>
 		</html>
 	);

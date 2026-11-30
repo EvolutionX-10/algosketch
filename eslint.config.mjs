@@ -15,8 +15,8 @@ const config = [
 	// Literal apostrophes and quotation marks in lesson prose are intentional.
 	{ rules: { "react/no-unescaped-entities": "off" } },
 	{
-		// Existing browser-only initialization is retained during the Next 16
-		// migration. Remove these scoped exceptions with the R7 hydration refactor.
+		// Legacy browser-only initialization remains in these components.
+		// The root hydration gate is removed; narrow exceptions as these are refactored.
 		files: [
 			"src/components/binary/visualizer.tsx",
 			"src/components/bubble/visualizer.tsx",
@@ -24,7 +24,6 @@ const config = [
 			"src/components/linear/visualizer.tsx",
 			"src/components/merge/visualizer.tsx",
 			"src/components/selection/visualizer.tsx",
-			"src/components/hydrate.tsx",
 			"src/components/offline-indicator.tsx",
 			"src/components/ui/animated-counter.tsx",
 			"src/hooks/use-mobile.ts",

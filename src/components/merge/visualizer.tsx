@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAlgorithmPlayback } from "@/hooks/use-algorithm-playback";
 import { BarItem, generateRandomArray, mergeSortSteps, SortingStep, stateStyles } from "./mergeSort";
-import Banner from "../banner";
 import Legend from "./legend";
 import Bar from "../shared/bar";
 import Node from "../shared/node";
@@ -33,14 +32,6 @@ export default function Visualizer() {
 		metrics: { comparisons, merges, divides },
 	} = useAlgorithmPlayback<SortingStep>();
 	const [visualizationMode, setVisualizationMode] = useState<"bar" | "node">("bar");
-
-	const containerRef = useRef<HTMLDivElement | null>(null);
-
-	const handleScroll = () => {
-		if (containerRef.current) {
-			containerRef.current.scrollIntoView({ behavior: "smooth" });
-		}
-	};
 
 	const resetArray = useCallback(
 		(size: number) => {
@@ -76,8 +67,7 @@ export default function Visualizer() {
 
 	return (
 		<>
-			<Banner onClickAction={handleScroll} />
-			<div className="flex w-full flex-col gap-4" ref={containerRef}>
+			<div className="flex w-full flex-col gap-4">
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h2 className="mb-2 text-2xl font-bold">Merge Sort Visualizer</h2>
 					<VisualizationSwitcher mode={visualizationMode} onModeChangeAction={setVisualizationMode} />
@@ -125,24 +115,27 @@ export default function Visualizer() {
 					</div>
 				</div>
 
-				<DatasetEditor values={array.map((item) => item.value)} disabled={isPlaying} onApplyAction={applyArray} />
+				<fieldset disabled={steps.length === 0} className="min-w-0 space-y-4">
+					<legend className="sr-only">Experiment controls</legend>
+					<Control
+						onResetAction={resetArray}
+						onStartAction={startAnimation}
+						onNextAction={nextStep}
+						onPrevAction={prevStep}
+						onPauseAction={pauseAnimation}
+						onRestartAction={restart}
+						onSeekAction={seekStep}
+						isPlaying={isPlaying}
+						canGoNext={currentStepIndex < steps.length - 1}
+						canGoPrev={currentStepIndex > 0}
+						currentStep={currentStepIndex}
+						totalSteps={steps.length - 1}
+						speed={speed}
+						onSpeedChangeAction={setSpeed}
+					/>
 
-				<Control
-					onResetAction={resetArray}
-					onStartAction={startAnimation}
-					onNextAction={nextStep}
-					onPrevAction={prevStep}
-					onPauseAction={pauseAnimation}
-					onRestartAction={restart}
-					onSeekAction={seekStep}
-					isPlaying={isPlaying}
-					canGoNext={currentStepIndex < steps.length - 1}
-					canGoPrev={currentStepIndex > 0}
-					currentStep={currentStepIndex}
-					totalSteps={steps.length - 1}
-					speed={speed}
-					onSpeedChangeAction={setSpeed}
-				/>
+					<DatasetEditor values={array.map((item) => item.value)} disabled={isPlaying} onApplyAction={applyArray} />
+				</fieldset>
 
 				<div className="bg-background mt-6 rounded-lg border p-4">
 					<SortStepDescription

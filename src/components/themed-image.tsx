@@ -2,7 +2,7 @@
 
 import Image, { ImageProps } from "next/image";
 
-import { useTheme } from "next-themes";
+import { cn } from "@/lib/utils";
 
 type Props = Omit<ImageProps, "src" | "priority" | "loading"> & {
 	srcLight: string;
@@ -10,9 +10,11 @@ type Props = Omit<ImageProps, "src" | "priority" | "loading"> & {
 };
 
 export default function ThemedImage(props: Props) {
-	const { resolvedTheme: theme } = useTheme();
-	const { srcLight, srcDark, alt, ...rest } = props;
-	const src = theme === "dark" ? srcDark : srcLight;
-
-	return <Image {...rest} src={src} alt={alt} />;
+	const { srcLight, srcDark, alt, className, ...rest } = props;
+	return (
+		<>
+			<Image {...rest} src={srcLight} alt={alt} className={cn(className, "dark:hidden")} />
+			<Image {...rest} src={srcDark} alt={alt} className={cn(className, "hidden dark:block")} />
+		</>
+	);
 }
