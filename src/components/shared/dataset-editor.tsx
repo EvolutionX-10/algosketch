@@ -10,15 +10,19 @@ interface DatasetEditorProps {
 	values: number[];
 	disabled: boolean;
 	onApplyAction: (values: number[]) => void;
+	order?: "original" | "ascending";
 }
 
-export default function DatasetEditor({ values, disabled, onApplyAction }: DatasetEditorProps) {
+export default function DatasetEditor({ values, disabled, onApplyAction, order = "original" }: DatasetEditorProps) {
 	const id = useId();
 	const [error, setError] = useState("");
 	const [seed, setSeed] = useState("42");
 	const [seedError, setSeedError] = useState("");
 	const [revision, setRevision] = useState(0);
 	const currentValues = values.join(", ");
+	const applyValues = (nextValues: number[]) => {
+		onApplyAction(order === "ascending" ? [...nextValues].sort((a, b) => a - b) : nextValues);
+	};
 	const applyPreset = (preset: ArrayPreset) => {
 		if (preset === "random" && (!/^\d+$/.test(seed) || Number(seed) > 0xffffffff)) {
 			setSeedError("Use a whole-number seed from 0 to 4294967295.");
@@ -27,7 +31,7 @@ export default function DatasetEditor({ values, disabled, onApplyAction }: Datas
 		setError("");
 		setSeedError("");
 		setRevision((value) => value + 1);
-		onApplyAction(createArrayPreset(preset, Math.max(1, values.length), preset === "random" ? Number(seed) : 42));
+		applyValues(createArrayPreset(preset, Math.max(1, values.length), preset === "random" ? Number(seed) : 42));
 	};
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -38,7 +42,7 @@ export default function DatasetEditor({ values, disabled, onApplyAction }: Datas
 		}
 		setError("");
 		setRevision((value) => value + 1);
-		onApplyAction(result.values);
+		applyValues(result.values);
 	};
 	return (
 		<section aria-label="Dataset" className="bg-card min-w-0 space-y-4 rounded-lg border p-4">
@@ -59,11 +63,13 @@ export default function DatasetEditor({ values, disabled, onApplyAction }: Datas
 						onChange={() => setError("")}
 					/>
 					<Button type="submit" disabled={disabled}>
-						Apply array
+						{order === "ascending" ? "Sort and apply array" : "Apply array"}
 					</Button>
 				</div>
 				<p id={`${id}-help`} className="text-muted-foreground text-sm">
 					1–15 whole numbers from 1 to 99, separated by commas or spaces.
+					{order === "ascending" &&
+						" Binary search requires ascending order. Custom arrays and every preset are sorted before searching; indices refer to the sorted array."}
 				</p>
 				{error && (
 					<p id={`${id}-error`} role="alert" className="text-sm text-red-600 dark:text-red-400">

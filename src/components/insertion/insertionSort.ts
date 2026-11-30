@@ -62,27 +62,31 @@ export function insertionSortSteps(inputArray: BarItem[]): SortingStep[] {
 		while (j >= 0) {
 			const arrayBeforeComparison = array.map((item) => ({ ...item }));
 			arrayBeforeComparison[j].state = "comparing";
-			arrayBeforeComparison[i].state = "inserting";
+			arrayBeforeComparison[j + 1].state = "inserting";
 
 			steps.push({
 				array: arrayBeforeComparison,
 				operation: "compare",
-				currentIndex: i,
+				currentIndex: j + 1,
 				comparingIndex: j,
 				insertPosition: j + 1,
 				sortedIndices: Array.from({ length: i }, (_, idx) => idx),
 			});
 
 			if (array[j].value > current.value) {
-				array[j + 1] = { ...array[j] };
+				// Draw the held key in the slot vacated by the right shift. This
+				// keeps each logical item visible exactly once; it counts as one
+				// shift, not a swap in the insertion-sort operation totals.
+				array[j + 1] = { ...array[j], state: "sorted" };
+				array[j] = { ...current, state: "inserting" };
 
 				const arrayAfterShift = array.map((item) => ({ ...item }));
-				arrayAfterShift[j].state = "comparing";
+				arrayAfterShift[j + 1].state = "comparing";
 
 				steps.push({
 					array: arrayAfterShift,
 					operation: "shift",
-					currentIndex: i,
+					currentIndex: j,
 					comparingIndex: j,
 					insertPosition: j,
 					sortedIndices: Array.from({ length: i }, (_, idx) => idx),
@@ -103,7 +107,7 @@ export function insertionSortSteps(inputArray: BarItem[]): SortingStep[] {
 
 		steps.push({
 			array: array.map((item) => ({ ...item })),
-			currentIndex: i,
+			currentIndex: j + 1,
 			comparingIndex: -1,
 			insertPosition: j + 1,
 			sortedIndices: Array.from({ length: i + 1 }, (_, idx) => idx),

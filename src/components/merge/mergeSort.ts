@@ -52,10 +52,7 @@ export function generateRandomArray(length: number, max: number = 94): BarItem[]
 }
 
 function cloneItems(items: BarItem[]): BarItem[] {
-	return items.map((item, index) => ({
-		...item,
-		id: `${item.id}-step-${Date.now()}-${index}`, // Create unique ID for each step
-	}));
+	return items.map((item) => ({ ...item }));
 }
 
 export function mergeSortSteps(inputArray: BarItem[]): SortingStep[] {
@@ -99,108 +96,49 @@ export function mergeSortSteps(inputArray: BarItem[]): SortingStep[] {
 
 		const mid = Math.floor((start + end) / 2);
 
-		mergeSort(start, mid, sortedIndices);
-		mergeSort(mid + 1, end, sortedIndices);
+		// Each half tracks its own sorted range; two sorted halves do not
+		// imply that the complete array is in order yet.
+		mergeSort(start, mid);
+		mergeSort(mid + 1, end);
 		merge(start, mid, end, sortedIndices);
 	};
 
 	const merge = (start: number, mid: number, end: number, sortedIndices: number[]): void => {
-		const leftSize = mid - start + 1;
-		const rightSize = end - mid;
-
-		const leftArray: BarItem[] = [];
-		const rightArray: BarItem[] = [];
-		for (let i = 0; i < leftSize; i++) {
-			leftArray[i] = {
-				...workingArray[start + i],
-				id: workingArray[start + i].id,
-			};
-		}
-
-		for (let j = 0; j < rightSize; j++) {
-			rightArray[j] = {
-				...workingArray[mid + 1 + j],
-				id: workingArray[mid + 1 + j].id,
-			};
-		}
-
-		const mergingArray = cloneItems(workingArray);
-		for (let i = start; i <= end; i++) {
-			mergingArray[i].state = "merging";
-		}
-		recordStep(mergingArray, [], false, sortedIndices, false, [start, end]);
-
+		const left = cloneItems(workingArray.slice(start, mid + 1));
+		const right = cloneItems(workingArray.slice(mid + 1, end + 1));
+		const output: BarItem[] = [];
 		let i = 0;
 		let j = 0;
-		let k = start;
 
-		while (i < leftSize && j < rightSize) {
-			const comparingArray = cloneItems(workingArray);
-			for (let idx = start; idx <= end; idx++) {
-				comparingArray[idx].state = "merging";
-			}
+		const showMerge = (comparing: number[], operation?: OperationStep["operation"]) => {
+			const frame = cloneItems(workingArray);
+			for (let index = start; index <= end; index++) frame[index].state = "merging";
+			for (const index of comparing) frame[index].state = "comparing";
+			recordStep(frame, comparing, false, sortedIndices, false, [start, end], operation);
+		};
 
-			comparingArray[start + i].state = "comparing";
-			comparingArray[mid + 1 + j].state = "comparing";
-
-			recordStep(comparingArray, [start + i, mid + 1 + j], false, sortedIndices, false, [start, end], "compare");
-			if (leftArray[i].value <= rightArray[j].value) {
-				workingArray[k] = {
-					...leftArray[i],
-					state: "default",
-					id: leftArray[i].id,
-				};
-				i++;
-			} else {
-				workingArray[k] = {
-					...rightArray[j],
-					state: "default",
-					id: rightArray[j].id,
-				};
-				j++;
-			}
-			k++;
+		showMerge([]);
+		// Keep the source halves intact while buffering the merged result.
+		// Committing a partial copy into the displayed array would duplicate
+		// IDs and temporarily hide items that have not been consumed yet.
+		while (i < left.length && j < right.length) {
+			showMerge([start + i, mid + 1 + j], "compare");
+			output.push(left[i].value <= right[j].value ? left[i++] : right[j++]);
+		}
+		while (i < left.length) {
+			showMerge([start + i]);
+			output.push(left[i++]);
+		}
+		while (j < right.length) {
+			showMerge([mid + 1 + j]);
+			output.push(right[j++]);
 		}
 
-		while (i < leftSize) {
-			const copyLeftArray = cloneItems(workingArray);
-			for (let idx = start; idx <= end; idx++) {
-				copyLeftArray[idx].state = "merging";
-			}
-			copyLeftArray[start + i].state = "comparing";
-
-			recordStep(copyLeftArray, [start + i], false, sortedIndices, false, [start, end]);
-			workingArray[k] = {
-				...leftArray[i],
-				state: "default",
-				id: leftArray[i].id,
-			};
-			i++;
-			k++;
-		}
-
-		while (j < rightSize) {
-			const copyRightArray = cloneItems(workingArray);
-			for (let idx = start; idx <= end; idx++) {
-				copyRightArray[idx].state = "merging";
-			}
-			copyRightArray[mid + 1 + j].state = "comparing";
-
-			recordStep(copyRightArray, [mid + 1 + j], false, sortedIndices, false, [start, end]);
-			workingArray[k] = {
-				...rightArray[j],
-				state: "default",
-				id: rightArray[j].id,
-			};
-			j++;
-			k++;
-		}
+		workingArray.splice(start, output.length, ...output.map((item) => ({ ...item, state: "default" as const })));
 		const sortedArray = cloneItems(workingArray);
-		for (let i = start; i <= end; i++) {
-			sortedArray[i].state = "sorted";
-			if (!sortedIndices.includes(i)) {
-				sortedIndices.push(i);
-			}
+		for (let index = start; index <= end; index++) {
+			sortedArray[index].state = "sorted";
+			if (!sortedIndices.includes(index)) sortedIndices.push(index);
 		}
 		recordStep(sortedArray, [], true, sortedIndices, false, [start, end], "merge");
 	};

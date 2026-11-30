@@ -41,6 +41,14 @@ for (const [name, sort] of Object.entries(sorters)) {
 				expect([...final.sortedIndices].sort((a, b) => a - b)).toEqual(values.map((_, i) => i));
 				for (const step of steps) {
 					expect(step.array).toHaveLength(values.length);
+					// Every frame must preserve the complete input multiset and each
+					// logical ID/value pair, including while shifting or merging.
+					expect(step.array.map(({ id, value }) => ({ id, value })).sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+						input.map(({ id, value }) => ({ id, value })).sort((a, b) => a.id.localeCompare(b.id)),
+					);
+					if (step.sortedIndices.length === values.length) {
+						expect(step.array.map((item) => item.value)).toEqual([...values].sort((a, b) => a - b));
+					}
 					for (const index of step.sortedIndices) expect(index >= 0 && index < values.length).toBe(true);
 				}
 				// Mutating one returned frame must not affect the input or another frame.
@@ -105,3 +113,61 @@ for (const [name, search] of Object.entries({ linear: linearSearchSteps, binary:
 		});
 	});
 }
+
+for (const [name, sort] of Object.entries({ insertion: insertionSortSteps, merge: mergeSortSteps })) {
+	test(`${name} preserves equal-value order and deterministic identities throughout the run`, () => {
+		const input = freezeInput([3, 1, 3, 2, 1]);
+		const steps = sort(input);
+		expect(steps).toEqual(sort(input));
+		expect(steps.at(-1)!.array.map((item) => item.id)).toEqual(["item-1", "item-4", "item-3", "item-0", "item-2"]);
+		for (const frame of steps) {
+			const saved = JSON.stringify(steps.filter((other) => other !== frame));
+			frame.array[0].state = "default";
+			expect(JSON.stringify(steps.filter((other) => other !== frame))).toBe(saved);
+		}
+	});
+}
+
+test("insertion draws the held key once as larger values shift right", () => {
+	const steps = insertionSortSteps(freezeInput([3, 2, 1]));
+	const shifts = steps.filter((step) => step.operation === "shift");
+	expect(shifts.map((step) => step.array.map((item) => item.value))).toEqual([
+		[2, 3, 1],
+		[2, 1, 3],
+		[1, 2, 3],
+	]);
+	expect(shifts.map((step) => step.array[step.currentIndex].value)).toEqual([2, 1, 1]);
+	expect(
+		steps
+			.filter((step) => step.operation === "compare")
+			.map((step) => [step.array[step.currentIndex].value, step.array[step.comparingIndex].value]),
+	).toEqual([
+		[2, 3],
+		[1, 3],
+		[1, 2],
+	]);
+	expect(getCumulativeMetrics(steps).at(-1)).toMatchObject({ comparisons: 3, shifts: 3, swaps: 0 });
+});
+
+test("merge compares the unconsumed heads and commits complete buffered permutations", () => {
+	const steps = mergeSortSteps(freezeInput([4, 1, 3, 2]));
+	expect(
+		steps
+			.filter((step) => step.operation === "compare")
+			.map((step) => step.comparing.map((index) => step.array[index].value)),
+	).toEqual([
+		[4, 1],
+		[3, 2],
+		[1, 2],
+		[4, 2],
+		[4, 3],
+	]);
+	expect(
+		steps.filter((step) => step.operation === "merge").map((step) => step.array.map((item) => item.value)),
+	).toEqual([
+		[1, 4, 3, 2],
+		[1, 4, 2, 3],
+		[1, 2, 3, 4],
+	]);
+	expect(getCumulativeMetrics(steps).at(-1)).toMatchObject({ comparisons: 5, merges: 3, divides: 3 });
+});

@@ -7,6 +7,8 @@ import Node from "../shared/node";
 import VisualizationSwitcher from "../shared/visualization-switcher";
 import { BarItem, SortingStep, generateRandomArray, insertionSortSteps, stateStyles } from "./insertionSort";
 import Control from "./control";
+import DatasetEditor from "../shared/dataset-editor";
+import { createArrayItems } from "@/lib/array-input";
 import CodeSnippet from "./codeSnippet";
 import Legend from "./legend";
 import InfoBox from "./infoBox";
@@ -26,6 +28,8 @@ export default function Visualizer() {
 		prevStep,
 		startAnimation,
 		pauseAnimation,
+		restart,
+		seekStep,
 		metrics: { comparisons, shifts },
 	} = useAlgorithmPlayback<SortingStep>();
 	const [visualizationMode, setVisualizationMode] = useState<"bar" | "node">("bar");
@@ -48,10 +52,16 @@ export default function Visualizer() {
 		[resetSteps],
 	);
 
+	const applyArray = (values: number[]) => {
+		const newArray = createArrayItems(values);
+		setArray(newArray);
+		resetSteps(insertionSortSteps(newArray));
+	};
+
 	useEffect(() => {
 		resetArray(10);
 	}, [resetArray]);
-	const currentStep = steps[currentStepIndex] || {
+	const currentStep: SortingStep = steps[currentStepIndex] || {
 		array: array,
 		currentIndex: 0,
 		comparingIndex: -1,
@@ -62,14 +72,14 @@ export default function Visualizer() {
 	const maxValue = Math.max(...array.map((item) => item.value), 1);
 
 	const isSorted = currentStep.sortedIndices.length === array.length;
-	const isComparing = currentStep.comparingIndex >= 0;
-	const isInserting = currentStep.insertPosition !== currentStep.currentIndex && currentStep.currentIndex > 0;
+	const isComparing = currentStep.operation === "compare";
+	const isInserting = currentStep.operation === "shift";
 
 	return (
 		<>
 			<Banner onClickAction={handleScroll} />
 			<div className="flex w-full flex-col gap-4" ref={containerRef}>
-				<div className="flex items-center justify-between">
+				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h2 className="text-2xl font-bold">Insertion Sort Visualizer</h2>
 					<VisualizationSwitcher
 						mode={visualizationMode}
@@ -82,24 +92,26 @@ export default function Visualizer() {
 
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 					<div className="md:col-span-2">
-						<div className="bg-card flex h-80 flex-col rounded-lg border p-4">
+						<div
+							role="region"
+							aria-label="Array visualization"
+							tabIndex={0}
+							className={`bg-card flex min-h-80 flex-col overflow-x-auto rounded-lg border p-4 ${visualizationMode === "bar" ? "h-80" : ""}`}
+						>
 							{visualizationMode === "bar" ? (
-								<div className="flex flex-1 items-end justify-center gap-2">
+								<div
+									className="flex flex-1 items-end justify-center gap-2"
+									style={{ minWidth: `${array.length * 24}px` }}
+								>
 									{currentStep.array.map((item, idx) => (
-										<Bar
-											key={`${item.id}-${idx}`}
-											item={item}
-											maxValue={maxValue}
-											index={idx}
-											stateStyles={stateStyles}
-										/>
+										<Bar key={item.id} item={item} maxValue={maxValue} index={idx} stateStyles={stateStyles} />
 									))}
 								</div>
 							) : (
 								<div className="flex flex-1 items-center justify-center">
 									<div className="flex flex-wrap items-center gap-4">
 										{currentStep.array.map((item, idx) => (
-											<Node key={`${item.id}-${idx}`} item={item} index={idx} stateStyles={stateStyles} />
+											<Node key={item.id} item={item} index={idx} stateStyles={stateStyles} />
 										))}
 									</div>
 								</div>
@@ -112,12 +124,16 @@ export default function Visualizer() {
 					</div>
 				</div>
 
+				<DatasetEditor values={array.map((item) => item.value)} disabled={isPlaying} onApplyAction={applyArray} />
+
 				<Control
 					onResetAction={resetArray}
 					onStartAction={startAnimation}
 					onNextAction={nextStep}
 					onPrevAction={prevStep}
 					onPauseAction={pauseAnimation}
+					onRestartAction={restart}
+					onSeekAction={seekStep}
 					isPlaying={isPlaying}
 					canGoNext={currentStepIndex < steps.length - 1}
 					canGoPrev={currentStepIndex > 0}
