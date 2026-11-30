@@ -50,8 +50,8 @@
 - **Syntax Highlighting**: Beautiful code blocks with copy-to-clipboard functionality
 - **Comprehensive Documentation**: Detailed explanations of how each algorithm works
 - **Performance Analysis**: Time and space complexity breakdowns
-- **Custom Datasets**: Enter arrays or repeat seeded presets in Bubble Sort and Linear Search
-- **Playback Timeline**: Scrub, jump to the first/last step, and restart the same input in those two visualizers
+- **Custom Datasets**: Enter arrays or repeat seeded presets in all eight sorting/searching visualizers; Binary Search explicitly sorts inputs first
+- **Playback Timeline**: Scrub, jump to the first/last step, and restart the same input across all eight algorithm visualizers
 - **Keyboard Controls**: Adjust array size and speed with accessible sliders
 - **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
 

@@ -78,16 +78,15 @@ export default function SortStepDescription({
 	if (isInserting) {
 		return (
 			<div className="space-y-2">
-				<h3 className="font-medium text-red-600 dark:text-red-400">Inserting Element</h3>
+				<h3 className="font-medium text-red-600 dark:text-red-400">Shifting to Make Space</h3>
 				<p>
-					Inserting the element {values[currentIndex]} into position {insertPosition}
+					The element {values[comparingIndex + 1]} shifts right to position {comparingIndex + 1}. The held key{" "}
+					{values[currentIndex]} is shown in the vacated slot at position {insertPosition}.
 				</p>
 				<ul className="list-disc space-y-1 pl-5 text-sm">
-					<li>
-						Current element: {values[currentIndex]} (from index {currentIndex})
-					</li>
-					<li>Element has been shifted to make space for insertion</li>
-					<li>The sorted portion now includes elements at indices {sortedIndices.join(", ")}</li>
+					<li>Held key: {values[currentIndex]}</li>
+					<li>Each larger element shifts right once; this movement is counted as a shift.</li>
+					<li>The key will be inserted after the remaining comparisons.</li>
 				</ul>
 			</div>
 		);

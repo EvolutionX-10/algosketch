@@ -91,8 +91,16 @@ export default function Visualizer() {
 
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 					<div className="md:col-span-2">
-						<div className="bg-card flex flex-col rounded-lg border p-4">
-							<div className="flex flex-1 items-end justify-center gap-2">
+						<div
+							role="region"
+							aria-label="Array visualization"
+							tabIndex={0}
+							className="bg-card flex min-w-0 flex-col overflow-x-auto rounded-lg border p-4"
+						>
+							<div
+								className="flex flex-1 items-end justify-center gap-2"
+								style={{ minWidth: `${array.length * 24}px` }}
+							>
 								<AnimatePresence key={array[0]?.id}>
 									{currentStep?.array.map((item, index) => (
 										<SimpleBar

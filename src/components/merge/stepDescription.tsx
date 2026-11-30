@@ -78,6 +78,19 @@ export default function SortStepDescription({
 		);
 	}
 
+	if (isComparing && compareIndices.length === 1) {
+		const index = compareIndices[0];
+		return (
+			<div className="space-y-2">
+				<h3 className="font-medium">Copying Remaining Values</h3>
+				<p>
+					Copy {values[index]} at position {index} into the merge buffer. The other half is exhausted, so no value
+					comparison is needed. The displayed halves stay intact until the merged result is ready.
+				</p>
+			</div>
+		);
+	}
+
 	if (isComparing) {
 		const [i, j] = compareIndices;
 		return (
@@ -100,7 +113,8 @@ export default function SortStepDescription({
 					</li>
 				</ul>
 				<p className="mt-2 text-sm italic">
-					We're in the <strong>Combine</strong> phase, merging smaller sorted arrays by comparing elements.
+					We're in the <strong>Combine</strong> phase. Selected values go into a separate merge buffer; the displayed
+					halves stay intact until the merged result is ready.
 				</p>
 			</div>
 		);

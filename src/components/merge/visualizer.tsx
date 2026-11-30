@@ -10,6 +10,8 @@ import Node from "../shared/node";
 import VisualizationSwitcher from "../shared/visualization-switcher";
 import InfoBox from "./infoBox";
 import Control from "./control";
+import DatasetEditor from "../shared/dataset-editor";
+import { createArrayItems } from "@/lib/array-input";
 import SortStepDescription from "./stepDescription";
 import CodeSnippet from "./codeSnippet";
 
@@ -26,6 +28,8 @@ export default function Visualizer() {
 		prevStep,
 		startAnimation,
 		pauseAnimation,
+		restart,
+		seekStep,
 		metrics: { comparisons, merges, divides },
 	} = useAlgorithmPlayback<SortingStep>();
 	const [visualizationMode, setVisualizationMode] = useState<"bar" | "node">("bar");
@@ -48,8 +52,14 @@ export default function Visualizer() {
 		[resetSteps],
 	);
 
+	const applyArray = (values: number[]) => {
+		const newArray = createArrayItems(values);
+		setArray(newArray);
+		resetSteps(mergeSortSteps(newArray));
+	};
+
 	useEffect(() => {
-		resetArray(12);
+		resetArray(10);
 	}, [resetArray]);
 	const currentStep = steps[currentStepIndex] || {
 		array: array,
@@ -68,7 +78,7 @@ export default function Visualizer() {
 		<>
 			<Banner onClickAction={handleScroll} />
 			<div className="flex w-full flex-col gap-4" ref={containerRef}>
-				<div className="flex items-center justify-between">
+				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h2 className="mb-2 text-2xl font-bold">Merge Sort Visualizer</h2>
 					<VisualizationSwitcher mode={visualizationMode} onModeChangeAction={setVisualizationMode} />
 				</div>
@@ -77,9 +87,17 @@ export default function Visualizer() {
 
 				<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 					<div className="md:col-span-2">
-						<div className="bg-card flex h-80 flex-col rounded-lg border p-4">
+						<div
+							role="region"
+							aria-label="Array visualization"
+							tabIndex={0}
+							className={`bg-card flex min-h-80 flex-col overflow-x-auto rounded-lg border p-4 ${visualizationMode === "bar" ? "h-80" : ""}`}
+						>
 							{visualizationMode === "bar" ? (
-								<div className="flex flex-1 items-end justify-center gap-2">
+								<div
+									className="flex flex-1 items-end justify-center gap-2"
+									style={{ minWidth: `${array.length * 24}px` }}
+								>
 									{currentStep.array.map((item, index) => (
 										<Bar key={item.id} item={item} maxValue={maxValue} index={index} stateStyles={stateStyles} />
 									))}
@@ -107,12 +125,16 @@ export default function Visualizer() {
 					</div>
 				</div>
 
+				<DatasetEditor values={array.map((item) => item.value)} disabled={isPlaying} onApplyAction={applyArray} />
+
 				<Control
 					onResetAction={resetArray}
 					onStartAction={startAnimation}
 					onNextAction={nextStep}
 					onPrevAction={prevStep}
 					onPauseAction={pauseAnimation}
+					onRestartAction={restart}
+					onSeekAction={seekStep}
 					isPlaying={isPlaying}
 					canGoNext={currentStepIndex < steps.length - 1}
 					canGoPrev={currentStepIndex > 0}
