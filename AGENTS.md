@@ -32,7 +32,8 @@ AlgoSketch is an educational Next.js 16.4.6 App Router application using React 1
 - `src/components/shared/`: reusable bars, nodes, controls, and lesson navigation. Algorithm MDX pages use `lesson-navigation.tsx` with stable `visualizer`, `learn`, `time-complexity`, and `implementation` targets. Put the visualizer near the top and keep explanations inside their prose-width section. Anchor targets must be focusable and account for the sticky navigation.
 - `src/components/theme-selector.tsx`, `theme-provider.tsx`, `themed-prism.tsx`, and `themed-image.tsx`: saved theme control and hydration-safe theme rendering. Syntax colors live in CSS variables in `globals.css`; logo variants use CSS visibility. Keep server/client markup stable rather than gating all page content. Keep mutating experiment controls in a disabled fieldset until steps are initialized, so pre-hydration native form submission cannot replace a chosen dataset. The theme select alone uses `useHasMounted`; sidebar cookies use an explicit server snapshot.
 - `src/components/ui/`: shared UI primitives and controls.
-- `src/lib/constants.ts`: navigation catalog and production base URL.
+- `src/lib/topic-catalog.ts`: published topics, category descriptions, prerequisites, complexity, and views. Navigation and the sitemap derive their entries from this registry. Keep planned topics in the roadmap until their routes exist.
+- `src/lib/constants.ts` and `src/lib/catalog-metadata.ts`: derived navigation, production base URL, and catalog/lesson metadata. Algorithm metadata belongs in the server layout next to the MDX page.
 - `src/lib/utils.ts`: navigation path/name helpers and other utilities.
 - `src/lib/types/`: shared types; check existing definitions before adding another.
 - `src/app/sw.ts`, `next.config.ts`, and `src/components/service-worker-registration.tsx`: PWA behavior.

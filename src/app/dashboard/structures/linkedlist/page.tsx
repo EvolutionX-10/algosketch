@@ -1,12 +1,7 @@
-import type { Metadata } from "next";
+import { topicMetadata } from "@/lib/catalog-metadata";
 import Visualizer from "@/components/linkedlist/visualizer";
 
-export const metadata: Metadata = {
-	title: "Linked List",
-	description:
-		"Interactive linked list data structure visualization with insert, delete, and search operations. Learn dynamic data structures with step-by-step animations.",
-	keywords: ["linked list", "data structure", "dynamic", "insert", "delete", "search", "pointers", "visualization"],
-};
+export const metadata = topicMetadata("linkedlist");
 
 export default function LinkedListPage() {
 	return <Visualizer />;

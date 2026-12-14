@@ -1,79 +1,25 @@
-export const baseUrl = "https://algosketch.vercel.app";
+import { categories, topicsIn, type TopicCategory } from "./topic-catalog";
 
-export const navData = [
-	{
-		title: "Algorithms",
-		url: "algorithms",
-		items: [
-			{
-				title: "Sorting Algorithms",
-				url: "sorting",
-				items: [
-					{
-						title: "Bubble Sort",
-						url: "bubble",
-					},
-					{
-						title: "Insertion Sort",
-						url: "insertion",
-					},
-					{
-						title: "Selection Sort",
-						url: "selection",
-					},
-					{
-						title: "Merge Sort",
-						url: "merge",
-					},
-					{
-						title: "Quick Sort",
-						url: "quick",
-					},
-					{
-						title: "Heap Sort",
-						url: "heap",
-					},
-				],
-			},
-			{
-				title: "Searching Algorithms",
-				url: "searching",
-				items: [
-					{
-						title: "Linear Search",
-						url: "linear",
-					},
-					{
-						title: "Binary Search",
-						url: "binary",
-					},
-				],
-			},
-		],
-	},
-	{
-		title: "Data Structures",
-		url: "structures",
-		items: [
-			{
-				title: "Stack",
-				url: "stack",
-			},
-			{
-				title: "Queue",
-				url: "queue",
-			},
-			{
-				title: "Linked List",
-				url: "linkedlist",
-			},
-		],
-	},
-] as NavItem[];
+export const baseUrl = "https://algosketch.vercel.app";
 
 interface NavItem {
 	title: string;
 	url: string;
 	items?: NavItem[];
-	isActive?: boolean;
 }
+
+const topicLinks = (category: TopicCategory): NavItem[] =>
+	topicsIn(category).map(({ title, slug }) => ({ title, url: slug }));
+
+export const navData: NavItem[] = [
+	{
+		title: "Algorithms",
+		url: "algorithms",
+		items: (["sorting", "searching"] as const).map((category) => ({
+			title: categories[category].title,
+			url: category,
+			items: topicLinks(category),
+		})),
+	},
+	{ title: categories.structures.title, url: "structures", items: topicLinks("structures") },
+];

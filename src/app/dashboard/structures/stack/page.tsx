@@ -1,12 +1,7 @@
-import type { Metadata } from "next";
+import { topicMetadata } from "@/lib/catalog-metadata";
 import Visualizer from "@/components/stack/visualizer";
 
-export const metadata: Metadata = {
-	title: "Stack",
-	description:
-		"Interactive stack data structure visualization with push, pop, and peek operations. Learn LIFO principles with step-by-step animations.",
-	keywords: ["stack", "data structure", "LIFO", "push", "pop", "peek", "visualization"],
-};
+export const metadata = topicMetadata("stack");
 
 export default function StackPage() {
 	return <Visualizer />;
