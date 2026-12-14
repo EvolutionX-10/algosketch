@@ -52,6 +52,7 @@
 - **Performance Analysis**: Time and space complexity breakdowns
 - **Custom Datasets**: Enter arrays or repeat seeded presets in all eight sorting/searching visualizers; Binary Search explicitly sorts inputs first
 - **Playback Timeline**: Scrub, jump to the first/last step, and restart the same input across all eight algorithm visualizers
+- **Searchable Catalog**: Find all eleven algorithm and data structure topics by name or concept and filter by category and difficulty
 - **Keyboard Controls**: Adjust array size and speed with accessible sliders
 - **Lesson Navigation**: Start with the visualizer, then jump to explanations, complexity, and code without resetting the experiment
 - **Theme Preference**: Choose light, dark, or system on the homepage or dashboard; your preference is saved on-device
