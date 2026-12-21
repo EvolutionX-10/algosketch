@@ -107,6 +107,7 @@ export function insertionSortSteps(inputArray: BarItem[]): SortingStep[] {
 
 		steps.push({
 			array: array.map((item) => ({ ...item })),
+			arrayWrites: 1,
 			currentIndex: j + 1,
 			comparingIndex: -1,
 			insertPosition: j + 1,

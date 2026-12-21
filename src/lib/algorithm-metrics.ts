@@ -3,6 +3,8 @@ export type AlgorithmOperation = "compare" | "swap" | "shift" | "divide" | "merg
 export interface OperationStep {
 	/** One logical operation, independent of the colors/highlights used to render this frame. */
 	operation?: AlgorithmOperation;
+	/** Main-array assignments beyond those implied by a swap or shift. */
+	arrayWrites?: number;
 }
 
 export interface AlgorithmMetrics {

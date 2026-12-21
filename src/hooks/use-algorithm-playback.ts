@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCumulativeMetrics, initialMetrics, type OperationStep } from "@/lib/algorithm-metrics";
 
-export function useAlgorithmPlayback<T extends OperationStep>() {
+export function useAlgorithmPlayback<T extends OperationStep>(initialSteps: T[] = []) {
 	const [player, setPlayer] = useState<{ steps: T[]; index: number; playing: boolean }>({
-		steps: [],
+		steps: initialSteps,
 		index: 0,
 		playing: false,
 	});
