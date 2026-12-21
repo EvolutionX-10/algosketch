@@ -1,4 +1,5 @@
 import { categories, type TopicCategory } from "@/lib/topic-catalog";
+import Link from "next/link";
 import TopicCatalog from "./topic-catalog";
 
 export default function CatalogPage({ category }: { category?: TopicCategory }) {
@@ -11,6 +12,14 @@ export default function CatalogPage({ category }: { category?: TopicCategory }) 
 			<header className="space-y-2">
 				<h1 className="font-heading text-4xl font-semibold">{title}</h1>
 				<p className="text-muted-foreground">{description}</p>
+				{category === "sorting" && (
+					<Link
+						className="inline-block font-medium underline underline-offset-4"
+						href="/dashboard/algorithms/sorting/compare"
+					>
+						Compare two sorting algorithms →
+					</Link>
+				)}
 			</header>
 			<TopicCatalog fixedCategory={category} />
 		</div>

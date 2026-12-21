@@ -74,6 +74,7 @@ export function mergeSortSteps(inputArray: BarItem[]): SortingStep[] {
 		steps.push({
 			array: arrayCopy,
 			operation,
+			arrayWrites: operation === "merge" ? subArrayBounds[1] - subArrayBounds[0] + 1 : 0,
 			comparing,
 			merged,
 			sortedIndices: [...sortedIndices],
