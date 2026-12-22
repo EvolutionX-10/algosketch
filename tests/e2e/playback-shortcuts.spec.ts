@@ -15,12 +15,13 @@ for (const slug of ["bubble", "insertion", "selection", "heap", "quick", "merge"
 		await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeEnabled();
 		await page.keyboard.press("Space");
 		await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveCount(0);
-		const position = Number(await timeline.getAttribute("aria-valuenow"));
+		await timeline.press("Home");
+		await expect(timeline).toHaveAttribute("aria-valuenow", "0");
 		const input = page.getByLabel("Custom array");
 		await input.press("ArrowRight");
-		await expect(timeline).toHaveAttribute("aria-valuenow", String(position));
+		await expect(timeline).toHaveAttribute("aria-valuenow", "0");
 		await timeline.press("ArrowRight");
-		await expect(timeline).toHaveAttribute("aria-valuenow", String(position + 1));
+		await expect(timeline).toHaveAttribute("aria-valuenow", "1");
 	});
 }
 
