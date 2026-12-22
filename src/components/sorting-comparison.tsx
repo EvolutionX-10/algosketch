@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import { useAlgorithmPlayback } from "@/hooks/use-algorithm-playback";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 import { comparisonFrames, sortingTopics, type Sort } from "@/lib/sort-comparison";
@@ -11,10 +11,11 @@ import { Button } from "./ui/button";
 type Frames = ReturnType<typeof comparisonFrames>;
 type Player = ReturnType<typeof useAlgorithmPlayback<Frames[number]>>;
 
-function Controls({ player }: { player: Player }) {
+function Controls({ player, shortcutScope }: { player: Player; shortcutScope?: RefObject<HTMLElement | null> }) {
 	const last = player.steps.length - 1;
 	return (
 		<PlaybackControls
+			shortcutScope={shortcutScope}
 			onStartAction={player.startAnimation}
 			onPauseAction={player.pauseAnimation}
 			onNextAction={player.nextStep}
@@ -31,11 +32,17 @@ function Controls({ player }: { player: Player }) {
 }
 
 function Panel({ sort, frames, index, player }: { sort: Sort; frames: Frames; index: number; player?: Player }) {
+	const panel = useRef<HTMLElement>(null);
 	const topic = sortingTopics.find((topic) => topic.slug === sort)!;
 	const current = Math.min(index, frames.length - 1);
 	const frame = frames[current];
 	return (
-		<section aria-label={topic.title} className="bg-card min-w-0 space-y-4 rounded-lg border p-4">
+		<section
+			ref={panel}
+			tabIndex={player ? 0 : undefined}
+			aria-label={topic.title}
+			className="bg-card min-w-0 space-y-4 rounded-lg border p-4"
+		>
 			<h2 className="font-heading text-2xl">{topic.title}</h2>
 			<p className="text-sm">
 				Step {current} of {frames.length - 1} ·{" "}
@@ -78,7 +85,7 @@ function Panel({ sort, frames, index, player }: { sort: Sort; frames: Frames; in
 			<p className="text-muted-foreground text-sm">
 				Time {topic.time} · Space {topic.space}
 			</p>
-			{player && <Controls player={player} />}
+			{player && <Controls player={player} shortcutScope={panel} />}
 		</section>
 	);
 }
